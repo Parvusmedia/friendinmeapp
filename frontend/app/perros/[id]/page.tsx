@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const name = String(dog.name);
   const desc = String(dog.story || dog.ai_generated_summary || "").slice(0, 160);
   const img = dog.main_image_url ? String(dog.main_image_url) : undefined;
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://friendinme.pmediaplus.com";
+  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://friendinme.app";
   const imageUrl = img?.startsWith("http") ? img : img ? `${base}${img}` : undefined;
   return {
     title: `${name} en adopción — FriendInMe`,

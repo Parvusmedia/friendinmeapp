@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://friendinme.pmediaplus.com";
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://friendinme.app";
 const API = process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

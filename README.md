@@ -2,7 +2,8 @@
 
 Plataforma de adopción responsable: cuestionario de compatibilidad, match orientativo, solicitudes a refugios y espacios publicitarios configurables.
 
-**Producción:** https://friendinme.pmediaplus.com  
+**Producción:** https://friendinme.app  
+**Legacy (transición):** https://friendinme.pmediaplus.com  
 **Repositorio:** https://github.com/Parvusmedia/friendinmeapp
 
 ## Funcionalidades principales

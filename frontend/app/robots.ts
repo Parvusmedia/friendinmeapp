@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://friendinme.pmediaplus.com";
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://friendinme.app";
 
 export default function robots(): MetadataRoute.Robots {
   return {
