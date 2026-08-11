@@ -1,0 +1,16 @@
+---
+description: FriendInMe stack — Next frontend + FastAPI backend; preserve panel/refugio flows
+alwaysApply: true
+---
+
+# FriendInMe
+
+Stack: **Next.js 14** (`frontend/`) + **FastAPI + Postgres** (`backend/`). Prod: https://friendinme.app
+
+## Rules
+
+- Keep adoptante flows (`/`, `/perros`, cuestionario, leads) and panel refugio/admin working; do not break `DogStatus` public visibility (only `disponible` is public).
+- Partner campaigns: admin-only CRUD; resolve via existing API — do not hardcode campaign content in the frontend.
+- Auth: respect JWT admin vs adoptante roles; no secret leakage.
+- Prefer existing backend models/migrations (Alembic) over ad-hoc schema changes.
+- Do not confuse this app with fly456bot or linkedinreport deploy paths.
