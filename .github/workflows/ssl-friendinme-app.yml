@@ -1,0 +1,64 @@
+# Emite/renueva certificado Let's Encrypt para friendinme.app en el VPS.
+# Requiere secrets DEPLOY_* y sudo para certbot/nginx en el usuario de deploy.
+# Uso: Actions → "SSL friendinme.app" → Run workflow
+
+name: SSL friendinme.app
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ssl-friendinme-app
+  cancel-in-progress: false
+
+jobs:
+  certbot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar secrets
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          HAS_KEY: ${{ secrets.DEPLOY_SSH_KEY != '' }}
+        run: |
+          missing=0
+          [ -z "$DEPLOY_HOST" ] && echo "::error::Falta DEPLOY_HOST" && missing=1
+          [ -z "$DEPLOY_USER" ] && echo "::error::Falta DEPLOY_USER" && missing=1
+          [ "$HAS_KEY" != "true" ] && echo "::error::Falta DEPLOY_SSH_KEY" && missing=1
+          [ "$missing" -eq 1 ] && exit 1
+          echo "OK host=$DEPLOY_HOST user=$DEPLOY_USER"
+
+      - name: Certbot friendinme.app
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+            echo "DNS check:"
+            dig +short friendinme.app A || true
+            dig +short www.friendinme.app A || true
+
+            # Asegura vhost HTTP en Nginx antes del challenge
+            if [ -f /opt/apps/friendinme/deploy/nginx-friendinme.conf ]; then
+              sudo cp /opt/apps/friendinme/deploy/nginx-friendinme.conf /etc/nginx/sites-available/friendinme
+              sudo ln -sf /etc/nginx/sites-available/friendinme /etc/nginx/sites-enabled/friendinme
+              sudo nginx -t
+              sudo systemctl reload nginx
+            fi
+
+            sudo certbot --nginx \
+              -d friendinme.app \
+              -d www.friendinme.app \
+              --non-interactive \
+              --agree-tos \
+              --register-unsafely-without-email \
+              --redirect \
+              --keep-until-expiring
+
+            sudo nginx -t
+            sudo systemctl reload nginx
+            echo "Certificados:"
+            sudo certbot certificates | sed -n '/friendinme.app/,/^$/p' || sudo certbot certificates

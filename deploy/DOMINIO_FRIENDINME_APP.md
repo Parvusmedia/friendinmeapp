@@ -1,7 +1,7 @@
 # Dominio canónico: friendinme.app
 
-**Estado:** código y Nginx listos en Ubuntu (`87.106.194.137`).  
-**Bloqueo:** falta el registro **A** en el DNS de PiensaSolutions.
+**Estado:** DNS A de `friendinme.app` / `www` → Ubuntu (`87.106.194.137`).  
+**Siguiente:** emitir SSL con Certbot en el VPS (o workflow `SSL friendinme.app`).
 
 ## Arquitectura (no confundir con Plesk)
 
