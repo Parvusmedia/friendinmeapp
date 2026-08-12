@@ -1,39 +1,42 @@
 # Dominio canónico: friendinme.app
 
-**Estado:** código y Nginx listos en Ubuntu (`87.106.194.137`).  
-**Bloqueo:** falta el registro **A** en el DNS de PiensaSolutions.
+**Estado (2026-08-12):** operativo.
+
+| Pieza | Estado |
+|-------|--------|
+| DNS A `@` / `www` → `87.106.194.137` | OK |
+| HTTPS `friendinme.app` (Let’s Encrypt) | OK (válido hasta ~2026-11-10) |
+| `/api/health` | OK |
+| Cutover `friendinme.pmediaplus.com` → `https://friendinme.app` | OK (HTTP + HTTPS 301) |
 
 ## Arquitectura (no confundir con Plesk)
 
 | Servidor | IP | Rol |
 |----------|-----|-----|
-| Ubuntu (FriendInMe) | `87.106.194.137` | Nginx + API + Next + PostgreSQL + Certbot |
-| Plesk | `82.223.3.205` | Otros dominios; **no** aloja FriendInMe |
+| Ubuntu IONOS (FriendInMe) | `87.106.194.137` | Nginx + API + Next + PostgreSQL + Certbot — **SSH puerto 2222** |
+| Plesk | `82.223.3.205` | Otros dominios; **no** alojo FriendInMe |
 
 `friendinme.app` se gestiona en **PiensaSolutions** (`ns97` / `ns98.piensasolutions.com`), no en Plesk.
 
-## 1. DNS (hazlo tú en el panel del dominio)
+## DNS (referencia)
 
-En el panel DNS de **friendinme.app** (PiensaSolutions / Arsys):
-
-| Tipo | Nombre / Host | Valor | TTL |
-|------|---------------|-------|-----|
-| **A** | `@` (o en blanco / `friendinme.app`) | `87.106.194.137` | 300–3600 |
-| **A** | `www` | `87.106.194.137` | 300–3600 |
-
-Comprobar (puede tardar minutos):
+| Tipo | Nombre / Host | Valor |
+|------|---------------|-------|
+| **A** | `@` | `87.106.194.137` |
+| **A** | `www` | `87.106.194.137` |
 
 ```bash
 dig +short friendinme.app A
-# Debe devolver: 87.106.194.137
-
-dig +short www.friendinme.app A
-# Debe devolver: 87.106.194.137
+# 87.106.194.137
 ```
 
-## 2. SSL en el VPS Ubuntu (cuando el DNS ya responda)
+## SSL / renovación
+
+Certbot ya emitió el cert. Renovación habitual:
 
 ```bash
+sudo certbot renew
+# o, si hace falta reinstalar vhost:
 sudo certbot --nginx -d friendinme.app -d www.friendinme.app
 sudo nginx -t && sudo systemctl reload nginx
 ```
@@ -45,31 +48,13 @@ curl -sI https://friendinme.app | head -5
 curl -s https://friendinme.app/api/health
 ```
 
-## 3. Cutover: redirigir el subdominio viejo
+## Legacy
 
-Cuando `https://friendinme.app` funcione con SSL, en `/etc/nginx/sites-available/friendinme` sustituye el `server` HTTPS de `friendinme.pmediaplus.com` por solo redirect:
+`friendinme.pmediaplus.com` redirige a `https://friendinme.app$request_uri` (HTTP y HTTPS).  
+Plantilla en repo: `deploy/nginx-friendinme.conf`.
 
-```nginx
-server {
-    listen 443 ssl http2;
-    listen [::]:443 ssl http2;
-    server_name friendinme.pmediaplus.com;
-    ssl_certificate     /etc/letsencrypt/live/friendinme.pmediaplus.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/friendinme.pmediaplus.com/privkey.pem;
-    include /etc/letsencrypt/options-ssl-nginx.conf;
-    return 301 https://friendinme.app$request_uri;
-}
-```
+## Notas operativas
 
-(El bloque HTTP del legacy ya puede redirigir a `https://friendinme.app$request_uri`.)
-
-```bash
-sudo nginx -t && sudo systemctl reload nginx
-```
-
-## 4. Ya aplicado en el VPS
-
-- Nginx escucha `friendinme.app` / `www` en el puerto 80
-- `CORS_ORIGINS` y `PUBLIC_BASE_URL` apuntan a `https://friendinme.app` (legacy aún permitido)
-- Frontend rebuild con `NEXT_PUBLIC_SITE_URL=https://friendinme.app`
-- El sitio viejo `https://friendinme.pmediaplus.com` **sigue activo** hasta el cutover
+- Código: `/opt/apps/friendinme`, usuario `cursorbot`
+- Cloud Agents de Cursor **no** heredan el SSH local; para ops en VPS usar agente local o secrets SSH en el entorno cloud
+- `CORS_ORIGINS` / `PUBLIC_BASE_URL` / `NEXT_PUBLIC_SITE_URL` → `https://friendinme.app`
