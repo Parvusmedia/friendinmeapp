@@ -1,6 +1,8 @@
 import logging
 import smtplib
+import ssl
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid, parseaddr
 
 from app.config import get_settings
 
@@ -10,6 +12,50 @@ logger = logging.getLogger(__name__)
 class EmailService:
     def __init__(self) -> None:
         self.settings = get_settings()
+
+    def _from_domain(self) -> str:
+        _, addr = parseaddr(self.settings.mail_from)
+        if "@" in addr:
+            return addr.split("@", 1)[1].strip().lower()
+        return "friendinme.app"
+
+    def _build_message(self, *, to_emails: list[str], subject: str, body: str) -> EmailMessage:
+        msg = EmailMessage()
+        msg["Subject"] = subject
+        msg["From"] = self.settings.mail_from
+        msg["To"] = ", ".join(to_emails)
+        msg["Date"] = formatdate(localtime=True)
+        msg["Message-ID"] = make_msgid(domain=self._from_domain())
+        msg["MIME-Version"] = "1.0"
+        # Ayuda a Gmail/Yahoo en correo transaccional
+        unsub = self.settings.mail_from
+        msg["List-Unsubscribe"] = f"<mailto:{unsub}?subject=unsubscribe>"
+        msg.set_content(body)
+        return msg
+
+    def _send(self, msg: EmailMessage) -> None:
+        use_ssl = self.settings.smtp_ssl or self.settings.smtp_port == 465
+        context = ssl.create_default_context()
+        if use_ssl:
+            with smtplib.SMTP_SSL(
+                self.settings.smtp_host, self.settings.smtp_port, context=context, timeout=30
+            ) as smtp:
+                if self.settings.smtp_user:
+                    smtp.login(self.settings.smtp_user, self.settings.smtp_password)
+                smtp.send_message(msg)
+        elif self.settings.smtp_tls:
+            with smtplib.SMTP(self.settings.smtp_host, self.settings.smtp_port, timeout=30) as smtp:
+                smtp.ehlo()
+                smtp.starttls(context=context)
+                smtp.ehlo()
+                if self.settings.smtp_user:
+                    smtp.login(self.settings.smtp_user, self.settings.smtp_password)
+                smtp.send_message(msg)
+        else:
+            with smtplib.SMTP(self.settings.smtp_host, self.settings.smtp_port, timeout=30) as smtp:
+                if self.settings.smtp_user:
+                    smtp.login(self.settings.smtp_user, self.settings.smtp_password)
+                smtp.send_message(msg)
 
     def send_lead_notification(
         self,
@@ -24,30 +70,9 @@ class EmailService:
             logger.info("SMTP not configured; would email %s: %s", to_emails, body[:500])
             return
 
-        msg = EmailMessage()
-        msg["Subject"] = subject
-        msg["From"] = self.settings.mail_from
-        msg["To"] = ", ".join(to_emails)
-        msg.set_content(body)
-
+        msg = self._build_message(to_emails=to_emails, subject=subject, body=body)
         try:
-            use_ssl = self.settings.smtp_ssl or self.settings.smtp_port == 465
-            if use_ssl:
-                with smtplib.SMTP_SSL(self.settings.smtp_host, self.settings.smtp_port) as smtp:
-                    if self.settings.smtp_user:
-                        smtp.login(self.settings.smtp_user, self.settings.smtp_password)
-                    smtp.send_message(msg)
-            elif self.settings.smtp_tls:
-                with smtplib.SMTP(self.settings.smtp_host, self.settings.smtp_port) as smtp:
-                    smtp.starttls()
-                    if self.settings.smtp_user:
-                        smtp.login(self.settings.smtp_user, self.settings.smtp_password)
-                    smtp.send_message(msg)
-            else:
-                with smtplib.SMTP(self.settings.smtp_host, self.settings.smtp_port) as smtp:
-                    if self.settings.smtp_user:
-                        smtp.login(self.settings.smtp_user, self.settings.smtp_password)
-                    smtp.send_message(msg)
+            self._send(msg)
         except Exception as exc:  # noqa: BLE001
             logger.exception("Failed to send email: %s", exc)
 
