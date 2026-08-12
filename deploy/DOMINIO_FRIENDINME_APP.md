@@ -31,18 +31,24 @@ dig +short www.friendinme.app A
 # Debe devolver: 87.106.194.137
 ```
 
-## 2. SSL en el VPS Ubuntu (cuando el DNS ya responda)
+## 2. SSL en el VPS Ubuntu (IONOS `87.106.194.137`)
+
+Con el DNS ya en esa IP, en el VPS como root/`sudo`:
 
 ```bash
 sudo certbot --nginx -d friendinme.app -d www.friendinme.app
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
+Opcional tras merge: Actions → workflow **SSL friendinme.app** → Run workflow  
+(requiere sudo NOPASSWD de `cursorbot` para `certbot`, `nginx -t` y `systemctl reload nginx`).
+
 Comprobar:
 
 ```bash
 curl -sI https://friendinme.app | head -5
 curl -s https://friendinme.app/api/health
+# esperado: HTTP/2 200 y {"status":"ok",...}
 ```
 
 ## 3. Cutover: redirigir el subdominio viejo
