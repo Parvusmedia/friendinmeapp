@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_tls: bool = True
+    # Implicit SSL (SMTPS), típico puerto 465 en Plesk cuando submission/587 no está activo
+    smtp_ssl: bool = False
     mail_from: str = "noreply@friendinme.com"
     admin_notify_email: str = ""
 

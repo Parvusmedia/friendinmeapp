@@ -31,7 +31,13 @@ class EmailService:
         msg.set_content(body)
 
         try:
-            if self.settings.smtp_tls:
+            use_ssl = self.settings.smtp_ssl or self.settings.smtp_port == 465
+            if use_ssl:
+                with smtplib.SMTP_SSL(self.settings.smtp_host, self.settings.smtp_port) as smtp:
+                    if self.settings.smtp_user:
+                        smtp.login(self.settings.smtp_user, self.settings.smtp_password)
+                    smtp.send_message(msg)
+            elif self.settings.smtp_tls:
                 with smtplib.SMTP(self.settings.smtp_host, self.settings.smtp_port) as smtp:
                     smtp.starttls()
                     if self.settings.smtp_user:

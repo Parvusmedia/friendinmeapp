@@ -13,6 +13,8 @@ friendinme_backup_*.tar.gz
 !.env.example
 backend/.env
 frontend/.env*.local
+deploy/CORREO_BUZONES.md
+**/CORREO_BUZONES.md
 
 # Python backend
 backend/.venv/

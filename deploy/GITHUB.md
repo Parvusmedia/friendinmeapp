@@ -131,10 +131,15 @@ Equivalente a: pull, `pytest`, `alembic upgrade head`, `npm ci && npm run build`
 
 ## SMTP (emails)
 
-No va en GitHub Secrets (por ahora). Variables en `backend/.env`:
+No va en GitHub Secrets (por ahora). Variables en `backend/.env` del VPS Ubuntu:
 
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`
-- `PUBLIC_BASE_URL=https://friendinme.pmediaplus.com` (enlaces en emails de resultados)
+- `SMTP_HOST=mail.friendinme.app`
+- `SMTP_PORT=465` + `SMTP_SSL=true` + `SMTP_TLS=false` (Plesk: 465 abierto; **587 no escucha**)
+- `SMTP_USER` / `SMTP_PASSWORD` / `MAIL_FROM` → buzón `noreply@friendinme.app`
+- `ADMIN_NOTIFY_EMAIL` → `admin@friendinme.app`
+- `PUBLIC_BASE_URL=https://friendinme.app`
+
+Buzones y contraseñas: fichero local **no versionado** `deploy/CORREO_BUZONES.md` (ver `.gitignore`).
 
 Sin SMTP configurado, la API sigue funcionando; los emails se registran en log.
 
