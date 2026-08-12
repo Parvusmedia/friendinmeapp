@@ -2,7 +2,8 @@
 
 Documento operativo para soporte, incidencias y despliegues. **Incluido en cada backup** (`deploy/backup_friendinme.sh`).
 
-**Producción:** https://friendinme.pmediaplus.com  
+**Producción:** https://friendinme.app  
+**Legacy:** https://friendinme.pmediaplus.com → 301 a friendinme.app  
 **Ruta proyecto:** `/opt/apps/friendinme`  
 **GitHub:** https://github.com/Parvusmedia/friendinmeapp (`main`)  
 **Servicios:** `friendinme-api` (puerto 8000), `friendinme-web` (puerto 3010)
@@ -47,6 +48,11 @@ Instrucciones: `deploy/GITHUB.md`, `deploy/BACKUP.md`.
 ## Historial
 
 <!-- Las entradas nuevas se insertan debajo de esta línea (más reciente primero) -->
+### 2026-08-12 — Cutover: pmediaplus → friendinme.app
+- **Qué:** `friendinme.pmediaplus.com` redirige 301 a `https://friendinme.app` (Nginx + middleware Next).
+- **Archivos:** `deploy/nginx-friendinme.conf`, `deploy/apply-nginx.sh`, `frontend/middleware.ts`, deploy Actions/script, docs dominio.
+- **Aplicar Nginx en VPS:** `/opt/apps/friendinme/deploy/apply-nginx.sh` (sudoers actualizado en `deploy/GITHUB.md`).
+
 ### 2026-05-27 — Cron backup diario + deploy adaf662
 
 - **Qué:** Wrapper run-backup-cron.sh (03:30), retención 14 días domingos 04:00, logs en backups/logs/. Deploy manual OK: pytest 18, build Next, systemd active.

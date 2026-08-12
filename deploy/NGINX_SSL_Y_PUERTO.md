@@ -54,8 +54,10 @@ grep -r server_name /etc/nginx/sites-enabled/
 ## Comprobar
 
 ```bash
+curl -sI https://friendinme.app | head -5
+curl -s https://friendinme.app/api/health
 curl -sI https://friendinme.pmediaplus.com | head -5
-curl -s https://friendinme.pmediaplus.com/api/health
+# Esperado: Location: https://friendinme.app/
 ```
 
 Deberías ver cabeceras `200`/`301` de FriendInMe y el JSON `{"status":"ok"}` en el health.

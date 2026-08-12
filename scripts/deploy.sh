@@ -31,4 +31,9 @@ sudo systemctl daemon-reload
 sudo systemctl restart friendinme-api friendinme-web
 sudo systemctl is-active friendinme-api friendinme-web
 
+echo "==> Nginx"
+if [ -x "$ROOT/deploy/apply-nginx.sh" ]; then
+  "$ROOT/deploy/apply-nginx.sh" || echo "AVISO: no se pudo aplicar Nginx (revisa sudoers en deploy/GITHUB.md)."
+fi
+
 echo "Deploy OK."

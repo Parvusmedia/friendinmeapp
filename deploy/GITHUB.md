@@ -2,7 +2,8 @@
 
 **Repositorio:** https://github.com/Parvusmedia/friendinmeapp  
 **Rama de producción:** `main`  
-**Producción:** https://friendinme.pmediaplus.com  
+**Producción:** https://friendinme.app  
+**Legacy:** https://friendinme.pmediaplus.com → 301 a friendinme.app  
 **Código en VPS:** `/opt/apps/friendinme`
 
 Objetivo: **`git push` a `main` → GitHub Actions despliega en el VPS** (~40 s): pull, tests, migraciones, build Next.js, restart de servicios.
@@ -87,7 +88,7 @@ Más detalle: [GITHUB_ACTIONS_SECRETS.md](./GITHUB_ACTIONS_SECRETS.md)
 Archivo `/etc/sudoers.d/friendinme-deploy`:
 
 ```
-cursorbot ALL=(ALL) NOPASSWD: /bin/systemctl restart friendinme-api, /bin/systemctl restart friendinme-web, /bin/systemctl daemon-reload, /bin/cp /opt/apps/friendinme/deploy/friendinme-api.service /etc/systemd/system/friendinme-api.service, /bin/cp /opt/apps/friendinme/deploy/friendinme-web.service /etc/systemd/system/friendinme-web.service
+cursorbot ALL=(ALL) NOPASSWD: /bin/systemctl restart friendinme-api, /bin/systemctl restart friendinme-web, /bin/systemctl daemon-reload, /bin/systemctl reload nginx, /usr/sbin/nginx -t, /bin/cp /opt/apps/friendinme/deploy/friendinme-api.service /etc/systemd/system/friendinme-api.service, /bin/cp /opt/apps/friendinme/deploy/friendinme-web.service /etc/systemd/system/friendinme-web.service, /bin/cp /opt/apps/friendinme/deploy/nginx-friendinme.conf /etc/nginx/sites-available/friendinme, /bin/ln -sf /etc/nginx/sites-available/friendinme /etc/nginx/sites-enabled/friendinme
 ```
 
 ```bash

@@ -2,6 +2,8 @@
 const nextConfig = {
   images: {
     remotePatterns: [
+      { protocol: "https", hostname: "friendinme.app", pathname: "/media/**" },
+      { protocol: "https", hostname: "www.friendinme.app", pathname: "/media/**" },
       { protocol: "https", hostname: "friendinme.pmediaplus.com", pathname: "/media/**" },
       { protocol: "http", hostname: "127.0.0.1", port: "8000", pathname: "/media/**" },
       { protocol: "http", hostname: "localhost", port: "8000", pathname: "/media/**" },

@@ -1,6 +1,7 @@
 # Backup, registro de cambios e instrucciones operativas
 
-**Producción:** https://friendinme.pmediaplus.com  
+**Producción:** https://friendinme.app  
+**Legacy:** https://friendinme.pmediaplus.com → 301 a friendinme.app  
 **VPS Ubuntu:** `87.106.194.137` — usuario `cursorbot`  
 **Código:** `/opt/apps/friendinme`  
 **GitHub:** https://github.com/Parvusmedia/friendinmeapp (rama `main`)

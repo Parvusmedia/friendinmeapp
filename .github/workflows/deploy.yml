@@ -71,3 +71,7 @@ jobs:
             sudo systemctl daemon-reload
             sudo systemctl restart friendinme-api friendinme-web
             sudo systemctl is-active friendinme-api friendinme-web
+            if [ -x /opt/apps/friendinme/deploy/apply-nginx.sh ]; then
+              /opt/apps/friendinme/deploy/apply-nginx.sh \
+                || echo "AVISO: Nginx no aplicado (falta sudo NOPASSWD; ver deploy/GITHUB.md)."
+            fi
