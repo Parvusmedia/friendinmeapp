@@ -8,9 +8,9 @@
 
 ## SMTP app
 
-- **Host SMTP:** `mail.dataformedia.com` (certificado TLS válido).  
-  `mail.friendinme.app` apunta al mismo IP, pero el cert **no** incluye ese nombre → error de verificación SSL.
-- Puertos: **465 SSL** (`SMTP_SSL=true`) o **587 STARTTLS** (submission activo).
+- **Host SMTP:** `mail.friendinme.app` (subdominio en Plesk + Let’s Encrypt, SNI en 465/993).
+- DNS `A mail` → `82.223.3.205`. El PTR del IP sigue siendo `mail.dataformedia.com` (compartido; no se cambia para no afectar otros dominios).
+- Puertos: **465 SSL** (`SMTP_SSL=true`) o **587 STARTTLS**.
 
 Credenciales de buzones: `deploy/CORREO_BUZONES.md` (local, **gitignored** — no subir a GitHub).
 

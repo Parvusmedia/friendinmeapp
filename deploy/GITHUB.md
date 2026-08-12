@@ -133,7 +133,7 @@ Equivalente a: pull, `pytest`, `alembic upgrade head`, `npm ci && npm run build`
 
 No va en GitHub Secrets (por ahora). Variables en `backend/.env` del VPS Ubuntu:
 
-- `SMTP_HOST=mail.dataformedia.com` (no usar `mail.friendinme.app` por mismatch de certificado TLS)
+- `SMTP_HOST=mail.friendinme.app` (LE + SNI en Plesk; alternativa legacy `mail.dataformedia.com`)
 - `SMTP_PORT=465` + `SMTP_SSL=true` + `SMTP_TLS=false` (alternativa: `587` + STARTTLS)
 - `SMTP_USER` / `SMTP_PASSWORD` / `MAIL_FROM` → buzón `noreply@friendinme.app`
 - `ADMIN_NOTIFY_EMAIL` → `admin@friendinme.app`
