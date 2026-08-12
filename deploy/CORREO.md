@@ -8,7 +8,9 @@
 
 ## SMTP app
 
-Usar **puerto 465 con SSL** (`SMTP_SSL=true`). En este Plesk **no está activo submission/587**.
+- **Host SMTP:** `mail.dataformedia.com` (certificado TLS válido).  
+  `mail.friendinme.app` apunta al mismo IP, pero el cert **no** incluye ese nombre → error de verificación SSL.
+- Puertos: **465 SSL** (`SMTP_SSL=true`) o **587 STARTTLS** (submission activo).
 
 Credenciales de buzones: `deploy/CORREO_BUZONES.md` (local, **gitignored** — no subir a GitHub).
 
