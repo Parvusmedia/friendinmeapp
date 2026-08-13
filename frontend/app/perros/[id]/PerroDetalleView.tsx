@@ -7,7 +7,7 @@ import { CompatRing } from "@/components/CompatRing";
 import { PartnerPlacement } from "@/components/PartnerPlacement";
 import { DOG_PHOTO_OBJECT_POSITION } from "@/components/DogPhoto";
 import { apiFetch } from "@/lib/api";
-import { getStoredAdopterId } from "@/lib/adopter-session";
+import { adopterAccessParams, getStoredAdopterEmail, getStoredAdopterId } from "@/lib/adopter-session";
 import {
   buildKnowTags,
   buildProfileTags,
@@ -81,8 +81,11 @@ export function PerroDetalleView({ dog, gallery, similar }: Props) {
 
   useEffect(() => {
     const adopterId = getStoredAdopterId();
-    if (!adopterId) return;
-    apiFetch(`/api/matches/preview?adopter_profile_id=${adopterId}&dog_id=${dog.id}`)
+    const email = getStoredAdopterEmail();
+    if (!adopterId || !email) return;
+    apiFetch(
+      `/api/matches/preview${adopterAccessParams({ adopter_profile_id: adopterId, dog_id: dog.id })}`
+    )
       .then((r) => setMatchScore(Math.round((r as { compatibility_score: number }).compatibility_score)))
       .catch(() => setMatchScore(null));
   }, [dog.id]);

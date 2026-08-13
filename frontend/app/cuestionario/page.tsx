@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import {
   type AdopterProfile,
+  adopterAccessParams,
   clearAdopterSession,
   persistAdopterSession,
   resolveStoredAdopter,
@@ -213,12 +214,14 @@ function CuestionarioInner() {
     const lf = listingFilters ?? readListingFilters();
     const body: {
       adopter_profile_id: number;
+      email: string;
       top_n: number;
       use_ai: boolean;
       dog_id?: number;
       listing_filters?: ListingMatchFilters;
     } = {
       adopter_profile_id: id,
+      email: (form.email || emailInput).trim(),
       top_n: dogId ? 1 : 5,
       use_ai: true,
     };
@@ -340,7 +343,9 @@ function CuestionarioInner() {
 
       // Opción A: aviso si la combinación de filtros deja 0 (o muy pocos) candidatos.
       try {
-        const meta = (await apiFetch(`/api/matches/candidates?adopter_profile_id=${id}`)) as {
+        const meta = (await apiFetch(
+          `/api/matches/candidates${adopterAccessParams({ adopter_profile_id: id })}`
+        )) as {
           candidates_count: number;
           filters_applied?: string | null;
         };

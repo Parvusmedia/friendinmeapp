@@ -8,7 +8,7 @@ import { DogPhotoThumb } from "@/components/DogPhoto";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { getStoredAdopterEmail, getStoredAdopterId } from "@/lib/adopter-session";
+import { adopterAccessParams, getStoredAdopterEmail, getStoredAdopterId, persistAdopterSession } from "@/lib/adopter-session";
 import { matchLevelLabel } from "@/lib/match-labels";
 import styles from "./resultados.module.css";
 
@@ -40,7 +40,10 @@ async function enrichRow(adopterId: string, row: MatchRow): Promise<MatchRow> {
   if (row.breakdown?.length) return row;
   try {
     const preview = (await apiFetch(
-      `/api/matches/preview?adopter_profile_id=${adopterId}&dog_id=${row.dog_id}`
+      `/api/matches/preview${adopterAccessParams({
+        adopter_profile_id: adopterId,
+        dog_id: row.dog_id,
+      })}`
     )) as MatchRow;
     return {
       ...row,
@@ -87,7 +90,16 @@ function ResultadosInner() {
 
       let provincePref = "";
       try {
-        const profile = (await apiFetch(`/api/adopters/${aid}`)) as { province_preference?: string };
+        const email = getStoredAdopterEmail();
+        const tokenParam = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("token") : null;
+        const qs = new URLSearchParams();
+        if (email) qs.set("email", email);
+        else if (tokenParam) qs.set("access_token", tokenParam);
+        const profile = (await apiFetch(`/api/adopters/${aid}?${qs.toString()}`)) as {
+          province_preference?: string;
+          email?: string;
+        };
+        if (profile.email) persistAdopterSession(Number(aid), profile.email);
         provincePref = (profile.province_preference || "").trim().toLowerCase();
       } catch {
         /* ignore */
@@ -148,10 +160,13 @@ function ResultadosInner() {
       setLoading(true);
       apiFetch(`/api/adopters/verify-results-token?token=${encodeURIComponent(token)}`)
         .then((v) => {
-          const data = v as { valid: boolean; adopter_profile_id: number | null };
+          const data = v as { valid: boolean; adopter_profile_id: number | null; email?: string | null };
           if (data.valid && data.adopter_profile_id) {
+            if (data.email) persistAdopterSession(data.adopter_profile_id, data.email);
             const q = new URLSearchParams({ adopter: String(data.adopter_profile_id) });
             if (highlightDogId) q.set("dog", highlightDogId);
+            // Keep token briefly so profile fetch can use access_token if email missing
+            if (!data.email) q.set("token", token);
             router.replace(`/resultados?${q.toString()}`);
           } else {
             setErr("El enlace ha caducado o no es válido. Solicita uno nuevo desde el cuestionario.");
@@ -203,7 +218,7 @@ function ResultadosInner() {
       }
     }
 
-    apiFetch(`/api/matches/${adopterId}`)
+    apiFetch(`/api/matches/${adopterId}${adopterAccessParams()}`)
       .then((stored) => {
         const list = stored as {
           dog_id: number;

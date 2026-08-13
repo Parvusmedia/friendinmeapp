@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CompatRing } from "@/components/CompatRing";
 import { DogPhotoThumb } from "@/components/DogPhoto";
 import { apiFetch } from "@/lib/api";
-import { getStoredAdopterId } from "@/lib/adopter-session";
+import { getStoredAdopterId, getStoredAdopterEmail, adopterAccessParams } from "@/lib/adopter-session";
 import { AGE_FILTER_OPTIONS, formatAgeForCard } from "@/lib/dog-filters";
 import {
   buildListingFiltersFromListingState,
@@ -76,7 +76,8 @@ export function PublicDogsListing({ compact = false, variant = "default" }: Prop
 
   useEffect(() => {
     const adopterId = getStoredAdopterId();
-    if (!adopterId) {
+    const email = getStoredAdopterEmail();
+    if (!adopterId || !email) {
       setHasAdopter(false);
       setScores({});
       setScoresLoaded(true);
@@ -84,7 +85,7 @@ export function PublicDogsListing({ compact = false, variant = "default" }: Prop
     }
     setHasAdopter(true);
     setScoresLoaded(false);
-    apiFetch(`/api/matches/${adopterId}`)
+    apiFetch(`/api/matches/${adopterId}${adopterAccessParams()}`)
       .then((stored) => {
         const map: Record<number, number> = {};
         for (const r of stored as { dog_id: number; compatibility_score: number }[]) {

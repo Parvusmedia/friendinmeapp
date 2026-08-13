@@ -26,6 +26,7 @@ from app.services.lead_rules import (
     find_blocking_lead,
     lead_to_adopter_dict,
 )
+from app.utils.adopter_access import require_adopter_access
 from app.utils.dependencies import require_shelter_or_admin
 from app.utils.rate_limit import check_rate_limit
 
@@ -33,12 +34,7 @@ router = APIRouter(prefix="/leads", tags=["leads"])
 
 
 def _verify_adopter_access(db: Session, adopter_profile_id: int, email: str) -> AdopterProfile:
-    adopter = db.get(AdopterProfile, adopter_profile_id)
-    if not adopter:
-        raise HTTPException(status_code=404, detail="Perfil adoptante no encontrado")
-    if adopter.email.strip().lower() != email.strip().lower():
-        raise HTTPException(status_code=403, detail="No autorizado")
-    return adopter
+    return require_adopter_access(db, adopter_profile_id, email=email)
 
 
 def _load_lead_adopter_read(db: Session, lead: AdoptionLead) -> LeadAdopterRead:

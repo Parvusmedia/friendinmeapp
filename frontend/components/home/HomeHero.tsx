@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DogPhotoThumb } from "@/components/DogPhoto";
 import { apiFetch } from "@/lib/api";
-import { getStoredAdopterId } from "@/lib/adopter-session";
+import { getStoredAdopterId, getStoredAdopterEmail, adopterAccessParams } from "@/lib/adopter-session";
 import { CompatRing } from "@/components/CompatRing";
 import type { PublicDog } from "@/components/PublicDogsListing";
 import styles from "@/app/page.module.css";
@@ -27,8 +27,9 @@ export function HomeHero() {
         setFeatured(pick);
 
         const adopterId = getStoredAdopterId();
-        if (adopterId) {
-          const stored = (await apiFetch(`/api/matches/${adopterId}`)) as {
+        const email = getStoredAdopterEmail();
+        if (adopterId && email) {
+          const stored = (await apiFetch(`/api/matches/${adopterId}${adopterAccessParams()}`)) as {
             dog_id: number;
             compatibility_score: number;
           }[];

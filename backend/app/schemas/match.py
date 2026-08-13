@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models.enums import MatchLevel
 
@@ -17,6 +17,7 @@ class MatchListingFilters(BaseModel):
 
 class MatchRunRequest(BaseModel):
     adopter_profile_id: int
+    email: EmailStr
     top_n: int = Field(default=5, ge=1, le=20)
     use_ai: bool = True
     dog_id: int | None = None

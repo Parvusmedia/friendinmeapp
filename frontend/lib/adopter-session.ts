@@ -55,9 +55,33 @@ export function clearAdopterSession() {
   sessionStorage.removeItem(ADOPTER_ID_KEY);
 }
 
-export async function fetchAdopterById(id: number): Promise<AdopterProfile | null> {
+/** Query string with email (and optional extras) for rutas protegidas de adoptante. */
+export function adopterAccessParams(extra?: Record<string, string | number | undefined | null>): string {
+  const params = new URLSearchParams();
+  const email = getStoredAdopterEmail();
+  if (email) params.set("email", email);
+  if (extra) {
+    for (const [k, v] of Object.entries(extra)) {
+      if (v === undefined || v === null || v === "") continue;
+      params.set(k, String(v));
+    }
+  }
+  const s = params.toString();
+  return s ? `?${s}` : "";
+}
+
+export async function fetchAdopterById(
+  id: number,
+  opts?: { email?: string | null; accessToken?: string | null }
+): Promise<AdopterProfile | null> {
   try {
-    return (await apiFetch(`/api/adopters/${id}`)) as AdopterProfile;
+    const params = new URLSearchParams();
+    const email = opts?.email ?? getStoredAdopterEmail();
+    if (email) params.set("email", email);
+    if (opts?.accessToken) params.set("access_token", opts.accessToken);
+    const qs = params.toString();
+    if (!qs) return null;
+    return (await apiFetch(`/api/adopters/${id}?${qs}`)) as AdopterProfile;
   } catch {
     return null;
   }
@@ -74,14 +98,14 @@ export async function lookupAdopterByEmail(email: string): Promise<AdopterProfil
 /** Recupera el perfil guardado en este navegador (id o email). */
 export async function resolveStoredAdopter(): Promise<AdopterProfile | null> {
   const id = getStoredAdopterId();
-  if (id) {
-    const profile = await fetchAdopterById(id);
+  const email = getStoredAdopterEmail();
+  if (id && email) {
+    const profile = await fetchAdopterById(id, { email });
     if (profile) {
       persistAdopterSession(profile.id, profile.email);
       return profile;
     }
   }
-  const email = getStoredAdopterEmail();
   if (email) {
     const profile = await lookupAdopterByEmail(email);
     if (profile) {
@@ -96,10 +120,13 @@ export async function runMatchForDog(
   adopterId: number,
   dogId: number
 ): Promise<{ compatibility_score: number; results: unknown[] }> {
+  const email = getStoredAdopterEmail();
+  if (!email) throw new Error("Sesión de adoptante incompleta");
   const match = (await apiFetch("/api/matches", {
     method: "POST",
     body: JSON.stringify({
       adopter_profile_id: adopterId,
+      email,
       top_n: 1,
       use_ai: true,
       dog_id: dogId,
