@@ -85,6 +85,14 @@ export default function PanelDashboardPage() {
           <h3 style={{ marginTop: 0 }}>Perros</h3>
           <p style={{ color: "var(--muted)", marginBottom: 0 }}>Gestionar fichas de tus perros.</p>
         </Link>
+        {role === "shelter" ? (
+          <Link href="/panel/perfil" className="card" style={{ padding: "1.25rem", textDecoration: "none", color: "inherit" }}>
+            <h3 style={{ marginTop: 0 }}>Perfil del refugio</h3>
+            <p style={{ color: "var(--muted)", marginBottom: 0 }}>
+              Nombre, contacto, WhatsApp, web e Instagram.
+            </p>
+          </Link>
+        ) : null}
         {role === "admin" ? (
           <>
             <Link
