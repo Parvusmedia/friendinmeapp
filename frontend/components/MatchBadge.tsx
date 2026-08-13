@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { getStoredAdopterId } from "@/lib/adopter-session";
+import { getStoredAdopterId, getStoredAdopterEmail, adopterAccessParams } from "@/lib/adopter-session";
 
 type Props = { dogId: number };
 
@@ -12,11 +12,14 @@ export function MatchBadge({ dogId }: Props) {
 
   useEffect(() => {
     const adopterId = getStoredAdopterId();
-    if (!adopterId) {
+    const email = getStoredAdopterEmail();
+    if (!adopterId || !email) {
       setLoading(false);
       return;
     }
-    apiFetch(`/api/matches/preview?adopter_profile_id=${adopterId}&dog_id=${dogId}`)
+    apiFetch(
+      `/api/matches/preview${adopterAccessParams({ adopter_profile_id: adopterId, dog_id: dogId })}`
+    )
       .then((r) => {
         const row = r as { compatibility_score: number };
         setScore(row.compatibility_score);

@@ -17,6 +17,7 @@ from app.schemas.adopter import (
     adopter_create_to_row_fields,
 )
 from app.services.email_service import EmailService
+from app.utils.adopter_access import require_adopter_access
 from app.utils.rate_limit import check_rate_limit
 from app.utils.security import create_adopter_results_token, decode_adopter_results_token
 
@@ -90,18 +91,34 @@ def send_adopter_results_link(
 @router.get("/verify-results-token", response_model=AdopterVerifyTokenResponse)
 def verify_adopter_results_token(
     token: str = Query(..., min_length=10),
+    db: Session = Depends(get_db),
 ) -> AdopterVerifyTokenResponse:
     adopter_id = decode_adopter_results_token(token)
     if adopter_id is None:
-        return AdopterVerifyTokenResponse(valid=False, adopter_profile_id=None)
-    return AdopterVerifyTokenResponse(valid=True, adopter_profile_id=adopter_id)
+        return AdopterVerifyTokenResponse(valid=False, adopter_profile_id=None, email=None)
+    row = db.get(AdopterProfile, adopter_id)
+    if not row:
+        return AdopterVerifyTokenResponse(valid=False, adopter_profile_id=None, email=None)
+    return AdopterVerifyTokenResponse(
+        valid=True,
+        adopter_profile_id=adopter_id,
+        email=row.email,
+    )
 
 
 @router.get("/{adopter_id}", response_model=AdopterProfileRead)
-def get_adopter(adopter_id: int, db: Session = Depends(get_db)) -> AdopterProfileRead:
-    row = db.get(AdopterProfile, adopter_id)
-    if not row:
-        raise HTTPException(status_code=404, detail="Perfil no encontrado")
+def get_adopter(
+    adopter_id: int,
+    db: Session = Depends(get_db),
+    email: str | None = Query(None, min_length=3),
+    access_token: str | None = Query(None, min_length=10),
+) -> AdopterProfileRead:
+    if not email and not access_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Se requiere email o access_token",
+        )
+    row = require_adopter_access(db, adopter_id, email=email, access_token=access_token)
     return AdopterProfileRead.model_validate(row)
 
 
@@ -130,9 +147,7 @@ def update_adopter(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Se requiere consentimiento para contacto sobre adopción.",
         )
-    row = db.get(AdopterProfile, adopter_id)
-    if not row:
-        raise HTTPException(status_code=404, detail="Perfil no encontrado")
+    row = require_adopter_access(db, adopter_id, email=str(payload.email))
     for key, value in adopter_create_to_row_fields(payload).items():
         setattr(row, key, value)
     db.commit()

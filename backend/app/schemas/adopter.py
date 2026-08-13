@@ -165,3 +165,4 @@ class AdopterSendResultsLinkResponse(BaseModel):
 class AdopterVerifyTokenResponse(BaseModel):
     valid: bool
     adopter_profile_id: int | None = None
+    email: str | None = None

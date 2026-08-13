@@ -22,6 +22,7 @@ from app.services.match_candidates import (
     province_proximity_rank,
 )
 from app.services.match_engine import MatchComputation, compute_match
+from app.utils.adopter_access import require_adopter_access
 from app.utils.rate_limit import check_rate_limit
 
 router = APIRouter(prefix="/matches", tags=["matches"])
@@ -47,11 +48,10 @@ def _comp_to_result(comp: MatchComputation, *, ai_explanation: str | None = None
 def preview_match(
     adopter_profile_id: int = Query(..., ge=1),
     dog_id: int = Query(..., ge=1),
+    email: str = Query(..., min_length=3),
     db: Session = Depends(get_db),
 ) -> MatchDogResult:
-    adopter = db.get(AdopterProfile, adopter_profile_id)
-    if not adopter:
-        raise HTTPException(status_code=404, detail="Perfil adoptante no encontrado")
+    adopter = require_adopter_access(db, adopter_profile_id, email=email)
     dog = db.get(Dog, dog_id)
     if not dog:
         raise HTTPException(status_code=404, detail="Perro no encontrado")
@@ -62,11 +62,10 @@ def preview_match(
 @router.get("/candidates")
 def candidates_count(
     adopter_profile_id: int = Query(..., ge=1),
+    email: str = Query(..., min_length=3),
     db: Session = Depends(get_db),
 ) -> dict:
-    adopter = db.get(AdopterProfile, adopter_profile_id)
-    if not adopter:
-        raise HTTPException(status_code=404, detail="Perfil adoptante no encontrado")
+    adopter = require_adopter_access(db, adopter_profile_id, email=email)
     dogs, criteria = load_match_candidate_dogs(db, adopter=adopter, dog_id=None, listing=None)
     return {
         "adopter_profile_id": adopter.id,
@@ -88,9 +87,7 @@ async def run_matches(
         limit=settings.rate_limit_matches_per_minute,
         window_seconds=60,
     )
-    adopter = db.get(AdopterProfile, payload.adopter_profile_id)
-    if not adopter:
-        raise HTTPException(status_code=404, detail="Perfil adoptante no encontrado")
+    adopter = require_adopter_access(db, payload.adopter_profile_id, email=str(payload.email))
 
     db.query(MatchResult).filter(MatchResult.adopter_profile_id == adopter.id).delete(synchronize_session=False)
     db.commit()
@@ -180,11 +177,13 @@ async def run_matches(
 @router.get("/{adopter_profile_id}", response_model=list[MatchStoredRead])
 def get_matches(
     adopter_profile_id: int,
+    email: str = Query(..., min_length=3),
     db: Session = Depends(get_db),
     refresh: bool = Query(False),
 ) -> list[MatchResult]:
     if refresh:
         raise HTTPException(status_code=400, detail="Usa POST /matches para recalcular")
+    adopter = require_adopter_access(db, adopter_profile_id, email=email)
     rows = (
         db.query(MatchResult)
         .filter(MatchResult.adopter_profile_id == adopter_profile_id)
@@ -192,7 +191,6 @@ def get_matches(
     )
     if not rows:
         return rows
-    adopter = db.get(AdopterProfile, adopter_profile_id)
     pref = (adopter.province_preference or "").strip() if adopter else None
     dog_ids = [r.dog_id for r in rows]
     dogs = {d.id: d for d in db.query(Dog).filter(Dog.id.in_(dog_ids)).all()}
