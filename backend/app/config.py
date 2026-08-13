@@ -47,8 +47,10 @@ class Settings(BaseSettings):
     rate_limit_matches_per_minute: int = 8
     rate_limit_leads_per_minute: int = 15
     rate_limit_magic_link_per_hour: int = 5
+    rate_limit_password_reset_per_hour: int = 5
 
     adopter_magic_link_expire_minutes: int = 60 * 24 * 14
+    password_reset_expire_minutes: int = 60
 
     @property
     def cors_origin_list(self) -> List[str]:

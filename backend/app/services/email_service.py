@@ -90,3 +90,25 @@ class EmailService:
             return False
         self.send_lead_notification(to_emails=[to_email], subject=subject, body=body)
         return True
+
+    def send_password_reset_link(self, *, to_email: str, reset_url: str, expires_minutes: int) -> bool:
+        subject = "Restablecer contraseña del panel — FriendInMe"
+        body = (
+            "Hola,\n\n"
+            "Has solicitado restablecer la contraseña de tu acceso al panel de FriendInMe.\n\n"
+            f"Abre este enlace (válido {expires_minutes} minutos):\n"
+            f"{reset_url}\n\n"
+            "Si no pediste este cambio, puedes ignorar este correo; tu contraseña no se modificará.\n\n"
+            "— FriendInMe\n"
+            "https://friendinme.app\n"
+        )
+        if not self.settings.smtp_host:
+            logger.info("SMTP not configured; password reset link for %s: %s", to_email, reset_url)
+            return False
+        msg = self._build_message(to_emails=[to_email], subject=subject, body=body)
+        try:
+            self._send(msg)
+            return True
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("Failed to send password reset email: %s", exc)
+            return False
