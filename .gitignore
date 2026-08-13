@@ -35,3 +35,4 @@ frontend/dist/
 *.swp
 deploy/.secrets/
 deploy/.secrets/**
+**/CORREO_BUZONES.md

@@ -64,6 +64,8 @@ export default function PanelLoginPage() {
         </button>
       </form>
       <p style={{ marginTop: "1rem", fontSize: "0.95rem" }}>
+        <Link href="/panel/forgot-password">¿Olvidaste tu contraseña?</Link>
+        <br />
         ¿Refugio nuevo? <Link href="/refugio/solicitud">Solicitar alta</Link>
         <br />
         <Link href="/">← Volver al inicio</Link>

@@ -49,3 +49,22 @@ def decode_adopter_results_token(token: str) -> int | None:
     if isinstance(adopter_id, int):
         return adopter_id
     return None
+
+
+def create_password_reset_token(user_id: int) -> str:
+    return create_access_token(
+        {"sub": "password_reset", "user_id": user_id},
+        expires_delta=timedelta(minutes=settings.password_reset_expire_minutes),
+    )
+
+
+def decode_password_reset_token(token: str) -> int | None:
+    payload = decode_token(token)
+    if not payload or payload.get("sub") != "password_reset":
+        return None
+    user_id = payload.get("user_id")
+    if isinstance(user_id, int):
+        return user_id
+    if isinstance(user_id, str) and user_id.isdigit():
+        return int(user_id)
+    return None
