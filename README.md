@@ -36,6 +36,7 @@ Plataforma de adopción responsable: cuestionario de compatibilidad, match orien
 | Edición ficha | `/panel/perros/[id]` | Datos, fotos, IA resumen |
 | Import ZIP | `/panel/perros/importar` | CSV + ZIP por perro |
 | Leads | `/panel/leads` | Solicitudes de contacto |
+| Solicitudes refugio | `/panel/solicitudes-refugio` | Aprobar crea shelter + usuario panel y envía credenciales por email |
 | Campañas partner | `/panel/partner-campaigns` | **Solo admin** — activación, fechas, contenido, segmentación |
 
 ### API destacada

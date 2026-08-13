@@ -46,3 +46,8 @@ class ShelterApplicationReject(BaseModel):
 class ShelterApplicationApproveResponse(BaseModel):
     application: ShelterApplicationRead
     shelter_id: int
+    user_id: int
+    login_email: str
+    temporary_password: str
+    credentials_emailed: bool
+    panel_login_url: str
