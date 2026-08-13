@@ -34,6 +34,7 @@ def make_adopter(**overrides) -> AdopterProfile:
         hours_away_from_home=HoursAway.h3_5,
         activity_level=EnergyLevel.medium,
         preferred_size=encode_sizes(["medium"]),
+        preferred_age="no_preference",
         preferred_energy=EnergyPreference.no_preference,
         adoption_reason="Compañía",
         important_notes="",

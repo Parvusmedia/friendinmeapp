@@ -56,7 +56,7 @@ const EMPTY_FORM = {
   important_notes: "",
   province_preference: "",
   breed_preferences: [] as string[],
-  max_distance_km: "" as string | number,
+  max_distance_km: null as number | null,
   consent_marketing: false,
   consent_contact: false,
 };
@@ -106,11 +106,11 @@ function profileToForm(p: AdopterProfile) {
     preferred_sizes: p.preferred_sizes ?? [],
     preferred_age_ranges: p.preferred_age_ranges ?? [],
     preferred_energy: p.preferred_energy,
-    adoption_reason: p.adoption_reason,
-    important_notes: p.important_notes,
+    adoption_reason: p.adoption_reason || "",
+    important_notes: p.important_notes || "",
     province_preference: p.province_preference,
     breed_preferences: p.breed_preferences ?? [],
-    max_distance_km: p.max_distance_km ?? "",
+    max_distance_km: p.max_distance_km ?? null,
     consent_marketing: p.consent_marketing,
     consent_contact: p.consent_contact,
   };
@@ -307,7 +307,7 @@ function CuestionarioInner() {
           : !form.name.trim() || !form.phone.trim() || !form.province.trim() || !form.city.trim()
             ? 1
             : !form.consent_contact
-              ? 3
+              ? 2
               : step;
       setStep(firstInvalid);
       return;
@@ -318,7 +318,11 @@ function CuestionarioInner() {
       const body = {
         ...form,
         email: form.email || emailInput.trim(),
-        max_distance_km: form.max_distance_km === "" ? null : Number(form.max_distance_km),
+        // Campos sin UI (no alimentan el match): se conservan vacíos / valor previo al editar.
+        children_age_range: form.children_age_range || null,
+        max_distance_km: form.max_distance_km,
+        adoption_reason: form.adoption_reason || "",
+        important_notes: form.important_notes || "",
       };
 
       let id = adopterId;
@@ -404,7 +408,7 @@ function CuestionarioInner() {
     <>
       <h2 style={{ marginTop: 0 }}>¿Qué tipo de perro buscas?</h2>
       <p style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1rem" }}>
-        Esto acota el análisis de compatibilidad a perros que encajan contigo. Puedes elegir varias opciones.
+        Acota el análisis a perros que encajan contigo. Tamaño o energía son necesarios; el resto es opcional.
       </p>
       <MultiCheckboxGroup
         legend="Tamaño"
@@ -415,7 +419,7 @@ function CuestionarioInner() {
         onChange={(v) => set("preferred_sizes", v)}
       />
       <div className="field">
-        <label>Energía</label>
+        <label>Energía del perro que buscas</label>
         <select value={form.preferred_energy} onChange={(e) => set("preferred_energy", e.target.value)}>
           <option value="no_preference">Sin preferencia</option>
           <option value="low">Baja</option>
@@ -424,33 +428,27 @@ function CuestionarioInner() {
         </select>
       </div>
       <MultiCheckboxGroup
-        legend="Rango de edad"
-        hint="Si no marcas ninguno, no filtramos por edad (indiferente)."
+        legend="Rango de edad (opcional)"
+        hint="Si no marcas ninguno, no filtramos por edad."
         options={AGE_FILTER_OPTIONS}
         values={form.preferred_age_ranges}
         max={4}
         onChange={(v) => set("preferred_age_ranges", v)}
       />
       <MultiCheckboxGroup
-        legend="Raza (orientativa)"
-        hint="Hasta 3 razas. Si no marcas ninguna, no filtramos por raza."
+        legend="Raza orientativa (opcional)"
+        hint="Hasta 3. Si no marcas ninguna, no filtramos por raza."
         options={BREED_OPTIONS.map((b) => ({ value: b, label: b }))}
         values={form.breed_preferences}
         max={3}
         onChange={(v) => set("breed_preferences", v)}
       />
-      <div className="field">
-        <label>Provincia preferida para adoptar (opcional)</label>
-        <input
-          value={form.province_preference}
-          onChange={(e) => set("province_preference", e.target.value)}
-          placeholder="Ej. Madrid"
-        />
-        <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: "0.35rem 0 0" }}>
-          No excluye perros de otras provincias: solo prioriza los más cercanos cuando el porcentaje de
-          compatibilidad es similar.
+      {form.province_preference ? (
+        <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: "0.5rem 0 0" }}>
+          Priorizaremos perros cerca de <strong>{form.province_preference}</strong> (filtro del listado). La provincia de
+          tu vivienda también cuenta en el match.
         </p>
-      </div>
+      ) : null}
     </>
   );
 
@@ -473,6 +471,9 @@ function CuestionarioInner() {
       <div className="field">
         <label>Provincia (vivienda)</label>
         <input value={form.province} onChange={(e) => set("province", e.target.value)} required />
+        <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: "0.35rem 0 0" }}>
+          Sirve de contacto y prioriza perros de la misma provincia en el match.
+        </p>
       </div>
       <div className="field">
         <label>Ciudad</label>
@@ -481,6 +482,9 @@ function CuestionarioInner() {
     </>,
     <>
       <h2 style={{ marginTop: 0 }}>Tu hogar y rutina</h2>
+      <p style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1rem" }}>
+        Estas respuestas son las que más pesan en la compatibilidad (vivienda, convivencia, experiencia y tiempo fuera).
+      </p>
       <div className="field">
         <label>Tipo de vivienda</label>
         <select value={form.housing_type} onChange={(e) => set("housing_type", e.target.value)}>
@@ -497,12 +501,6 @@ function CuestionarioInner() {
           niños en el hogar
         </label>
       </div>
-      {form.has_children ? (
-        <div className="field">
-          <label>Edades aproximadas (opcional)</label>
-          <input value={form.children_age_range} onChange={(e) => set("children_age_range", e.target.value)} />
-        </div>
-      ) : null}
       <div className="field">
         <label>
           <input type="checkbox" checked={form.has_other_dogs} onChange={(e) => set("has_other_dogs", e.target.checked)} />{" "}
@@ -533,29 +531,17 @@ function CuestionarioInner() {
         </select>
       </div>
       <div className="field">
-        <label>Nivel de actividad del hogar</label>
+        <label>Ritmo de actividad de tu hogar</label>
         <select value={form.activity_level} onChange={(e) => set("activity_level", e.target.value)}>
-          <option value="low">Bajo</option>
+          <option value="low">Bajo (paseos cortos, vida calmada)</option>
           <option value="medium">Medio</option>
-          <option value="high">Alto</option>
+          <option value="high">Alto (mucho ejercicio y tiempo juntos)</option>
         </select>
+        <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: "0.35rem 0 0" }}>
+          Distinto de la energía del perro que buscas: aquí medimos si tu día a día encaja con ese ritmo.
+        </p>
       </div>
-    </>,
-    <>
-      <h2 style={{ marginTop: 0 }}>Motivación y consentimientos</h2>
-      <div className="field">
-        <label>Distancia máx. (km, opcional)</label>
-        <input type="number" value={form.max_distance_km} onChange={(e) => set("max_distance_km", e.target.value)} min={0} />
-      </div>
-      <div className="field">
-        <label>Motivo de adopción</label>
-        <textarea value={form.adoption_reason} onChange={(e) => set("adoption_reason", e.target.value)} />
-      </div>
-      <div className="field">
-        <label>Notas importantes</label>
-        <textarea value={form.important_notes} onChange={(e) => set("important_notes", e.target.value)} />
-      </div>
-      <div className="field">
+      <div className="field" style={{ marginTop: "1.25rem" }}>
         <label>
           <input type="checkbox" checked={form.consent_contact} onChange={(e) => set("consent_contact", e.target.checked)} />{" "}
           Consiento ser contactado/a por el refugio (obligatorio)
@@ -586,8 +572,8 @@ function CuestionarioInner() {
         </li>
         <li>Vivienda: {HOUSING_LABELS[form.housing_type] || form.housing_type}</li>
         <li>
-          Niños: {form.has_children ? `Sí${form.children_age_range ? ` (${form.children_age_range})` : ""}` : "No"} · Otro
-          perro: {form.has_other_dogs ? "Sí" : "No"} · Gatos: {form.has_cats ? "Sí" : "No"}
+          Niños: {form.has_children ? "Sí" : "No"} · Otro perro: {form.has_other_dogs ? "Sí" : "No"} · Gatos:{" "}
+          {form.has_cats ? "Sí" : "No"}
         </li>
         <li>
           Perro:{" "}
@@ -603,7 +589,7 @@ function CuestionarioInner() {
         {form.breed_preferences.length ? (
           <li>Razas preferidas: {form.breed_preferences.join(", ")}</li>
         ) : null}
-        {form.province_preference ? <li>Provincia preferida: {form.province_preference}</li> : null}
+        {form.province_preference ? <li>Prioridad de zona (listado): {form.province_preference}</li> : null}
       </ul>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
         <button type="button" className="btn btn-primary" disabled={loading} onClick={confirmExisting}>
@@ -659,7 +645,7 @@ function CuestionarioInner() {
           </p>
         ) : (
           <p style={{ color: "var(--muted)" }}>
-            Primero tu email; después empezamos por el tipo de perro que buscas. Si ya tienes perfil, lo recuperamos.
+            Cuatro pasos cortos: email, tipo de perro, contacto y hogar. Si ya tienes perfil, lo recuperamos.
           </p>
         )}
       </div>

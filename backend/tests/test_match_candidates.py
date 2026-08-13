@@ -47,6 +47,34 @@ def test_province_does_not_exclude_dogs():
     assert criteria.is_restrictive()
 
 
+def test_filter_by_age_ranges():
+    class _AgedDog(_Dog):
+        def __init__(self, *, id: int, age_estimate: str):
+            super().__init__(
+                id=id, size=DogSize.medium, energy=EnergyLevel.medium, province="Madrid", breed="Mestizo"
+            )
+            self.age_estimate = age_estimate
+
+    dogs = [
+        _AgedDog(id=1, age_estimate="3 meses"),
+        _AgedDog(id=2, age_estimate="2 años"),
+        _AgedDog(id=3, age_estimate="10 años"),
+    ]
+    criteria = MatchFilterCriteria(age_ranges=("puppy", "senior"))
+    out = filter_dogs_by_criteria(dogs, criteria)
+    assert [d.id for d in out] == [1, 3]
+
+
+def test_criteria_from_adopter_reads_preferred_age():
+    from app.services.match_candidates import criteria_from_adopter
+    from app.utils.age_preferences import encode_age_ranges
+    from tests.conftest import make_adopter
+
+    adopter = make_adopter(preferred_age=encode_age_ranges(["young", "adult"]))
+    c = criteria_from_adopter(adopter)
+    assert c.age_ranges == ("young", "adult")
+
+
 def test_match_results_sort_key_prefers_province_at_equal_score():
     from app.services.match_candidates import match_results_sort_key
 

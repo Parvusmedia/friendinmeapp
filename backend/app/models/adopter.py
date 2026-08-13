@@ -33,6 +33,7 @@ class AdopterProfile(Base):
     hours_away_from_home: Mapped[HoursAway] = mapped_column(Enum(HoursAway, name="hoursaway"), nullable=False)
     activity_level: Mapped[EnergyLevel] = mapped_column(Enum(EnergyLevel, name="adopter_activity"), nullable=False)
     preferred_size: Mapped[str] = mapped_column(String(64), nullable=False, server_default="no_preference")
+    preferred_age: Mapped[str] = mapped_column(String(128), nullable=False, server_default="no_preference")
     preferred_energy: Mapped[EnergyPreference] = mapped_column(
         Enum(EnergyPreference, name="energypreference"), nullable=False
     )

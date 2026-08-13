@@ -14,7 +14,7 @@ Plataforma de adopción responsable: cuestionario de compatibilidad, match orien
 |------|-------|--------|
 | Home y listado | `/`, `/perros` | Filtros provincia, tamaño, energía, edad, raza; compatibilidad tras cuestionario |
 | Ficha perro | `/perros/[id]` | Galería, bloques informativos, match en sesión |
-| Cuestionario | `/cuestionario` | Preferencias al inicio; `?dog=` omite preferencias y enfoca un perro |
+| Cuestionario | `/cuestionario` | Prefs (tamaño/energía + edad/raza opc.); hogar/rutina; consentimiento. Match solo usa campos de scoring |
 | Resultados | `/resultados` | Vista detallada de compatibilidad; resumen por bloques |
 | Contacto | `/contacto` | Solicitud al refugio; sin duplicados por perro |
 | Mis solicitudes | `/mis-solicitudes` | Estado, cancelación por el adoptante |

@@ -1,6 +1,7 @@
 import styles from "./cuestionario.module.css";
 
-export const QUESTIONNAIRE_TOTAL_STEPS = 5;
+/** Email + preferencias + sobre ti + hogar/consentimiento. Con ?dog= se omite preferencias. */
+export const QUESTIONNAIRE_TOTAL_STEPS = 4;
 
 export function getQuestionnaireStep(
   phase: "email" | "review" | "form",
@@ -24,17 +25,16 @@ export function QuestionnaireIntro() {
       <p className={styles.introTitle}>¿Para qué son estas preguntas?</p>
       <div className={styles.introGrid}>
         <p>
-          Empezamos por el tipo de perro que te encaja (tamaño, energía, edad…). Después preguntamos por tu hogar y tu
-          día a día. Con eso, FriendInMe orienta el match hacia animales reales de refugios colaboradores.
+          Solo preguntamos lo que cambia el match: tipo de perro, tu hogar y tu rutina. Con eso orientamos la
+          compatibilidad con animales reales de refugios colaboradores.
         </p>
         <p>
-          Utilizamos <strong>inteligencia artificial</strong>, junto con los datos que cada refugio registra sobre sus
-          perros, para calcular un <strong>match orientativo</strong> entre tu perfil y cada animal. No sustituye la
-          visita ni la valoración del refugio, pero te ayuda a priorizar con criterio.
+          Utilizamos <strong>inteligencia artificial</strong>, junto con los datos del refugio, para un{" "}
+          <strong>match orientativo</strong>. No sustituye la visita ni la valoración del refugio.
         </p>
         <p>
-          Por eso es importante responder con la <strong>mayor exactitud posible</strong>: cuanto más fiel sea tu perfil,
-          más útiles serán las recomendaciones y el contacto con el refugio.
+          Responde con la <strong>mayor exactitud posible</strong>: cuanto más fiel sea tu perfil, más útiles serán las
+          recomendaciones.
         </p>
       </div>
     </aside>
@@ -60,10 +60,9 @@ export function StepProgress({ current, total }: { current: number; total: numbe
 
 const STEP_HINTS: Record<number, string> = {
   1: "Identificación — usamos tu email para recuperar tu perfil si ya lo completaste.",
-  2: "Qué tipo de perro buscas: tamaño, energía, raza orientativa y edad.",
-  3: "Datos personales y contacto.",
-  4: "Tu hogar, convivencia y rutina diaria.",
-  5: "Motivo de adopción y consentimientos.",
+  2: "Qué tipo de perro buscas: tamaño y energía (edad y raza son opcionales).",
+  3: "Datos de contacto para que el refugio pueda localizarte.",
+  4: "Hogar, convivencia, rutina y consentimiento de contacto.",
 };
 
 export function StepHint({ step }: { step: number }) {

@@ -53,7 +53,7 @@ def criteria_from_adopter(adopter: AdopterProfile) -> MatchFilterCriteria:
         energy = adopter.preferred_energy.value
     province = (adopter.province_preference or "").strip() or None
     breeds = tuple(parse_breeds(adopter.breed_preference))
-    ages = tuple(parse_age_ranges(getattr(adopter, "preferred_age", None)))
+    ages = tuple(parse_age_ranges(adopter.preferred_age))
     return MatchFilterCriteria(sizes=sizes, energy_level=energy, province=province, breeds=breeds, age_ranges=ages)
 
 

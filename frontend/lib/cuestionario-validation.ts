@@ -11,6 +11,9 @@ export type CuestionarioForm = {
   breed_preferences: string[];
 };
 
+/** Pasos del formulario (sin email): preferencias perro → sobre ti → hogar + consentimiento. */
+export const CUESTIONARIO_FORM_STEP_COUNT = 3;
+
 export function validateFormStep(
   step: number,
   form: CuestionarioForm,
@@ -32,7 +35,7 @@ export function validateFormStep(
     if (!form.province.trim()) errors.push("Indica la provincia de tu vivienda.");
     if (!form.city.trim()) errors.push("Indica tu ciudad.");
   }
-  if (step === 3) {
+  if (step === 2) {
     if (!form.consent_contact) {
       errors.push("Debes marcar el consentimiento para que el refugio pueda contactarte.");
     }
@@ -45,7 +48,7 @@ export function validateAllFormSteps(
   opts?: { requireMatchFilters?: boolean; skipDogPrefs?: boolean }
 ): string[] {
   const errors: string[] = [];
-  for (let s = 0; s < 4; s++) {
+  for (let s = 0; s < CUESTIONARIO_FORM_STEP_COUNT; s++) {
     errors.push(...validateFormStep(s, form, opts));
   }
   return errors;
