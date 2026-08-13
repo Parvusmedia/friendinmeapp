@@ -24,9 +24,15 @@ Plataforma de adopción responsable: cuestionario de compatibilidad, match orien
 
 | Área | Rutas | Notas |
 |------|-------|--------|
+<<<<<<< HEAD
 | Login | `/panel/login` | JWT admin/refugio; enlace a restablecer contraseña |
 | Olvidé contraseña | `/panel/forgot-password` | Email con enlace (1 h) |
 | Nueva contraseña | `/panel/reset-password` | Token JWT de un solo uso temporal |
+=======
+| Login | `/panel/login` | JWT admin/refugio |
+| Perfil refugio | `/panel/perfil` | Self-service: contacto, WhatsApp, web (rol shelter) |
+| Perros | `/panel/perros` | Estado disponible/reservado/adoptado/oculto; solo **disponible** es público |
+>>>>>>> origin/cursor/shelter-self-profile-c0c3
 | Edición ficha | `/panel/perros/[id]` | Datos, fotos, IA resumen |
 | Import ZIP | `/panel/perros/importar` | CSV + ZIP por perro |
 | Leads | `/panel/leads` | Solicitudes de contacto |

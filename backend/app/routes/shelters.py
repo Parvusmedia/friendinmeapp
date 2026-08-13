@@ -38,6 +38,23 @@ def create_shelter(
     return s
 
 
+@router.get("/me", response_model=ShelterRead)
+def get_my_shelter(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_shelter_or_admin),
+) -> Shelter:
+    """Perfil del refugio del usuario autenticado (rol shelter). Admin: 400 si no tiene shelter_id."""
+    if user.role != UserRole.shelter or not user.shelter_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Solo usuarios de refugio tienen perfil propio. Usa /shelters/{id}.",
+        )
+    s = db.get(Shelter, user.shelter_id)
+    if not s:
+        raise HTTPException(status_code=404, detail="Refugio no encontrado")
+    return s
+
+
 @router.get("/{shelter_id}", response_model=ShelterRead)
 def get_shelter(shelter_id: int, db: Session = Depends(get_db)) -> Shelter:
     s = db.get(Shelter, shelter_id)
