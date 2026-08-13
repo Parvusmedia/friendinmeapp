@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.database import get_db
-from app.models.enums import ShelterApplicationStatus
+from app.models.enums import ShelterApplicationStatus, UserRole
 from app.models.shelter import Shelter
 from app.models.shelter_application import ShelterApplication
 from app.models.user import User
@@ -18,6 +18,8 @@ from app.schemas.shelter_application import (
 )
 from app.services.email_service import EmailService
 from app.utils.dependencies import require_admin
+from app.utils.passwords import generate_temporary_password
+from app.utils.security import hash_password
 
 logger = logging.getLogger("friendinme")
 router = APIRouter(prefix="/shelter-applications", tags=["shelter-applications"])
@@ -101,6 +103,21 @@ def approve_application(
     if app_row.status != ShelterApplicationStatus.pending:
         raise HTTPException(status_code=400, detail="La solicitud ya fue revisada")
 
+    login_email = app_row.email.lower().strip()
+    existing_user = db.query(User).filter(User.email == login_email).first()
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                f"El email {login_email} ya tiene usuario en el panel. "
+                "Cambia el email de la solicitud o crea el refugio/usuario manualmente."
+            ),
+        )
+
+    settings = get_settings()
+    temporary_password = generate_temporary_password()
+    panel_login_url = f"{settings.public_base_url.rstrip('/')}/panel/login"
+
     shelter = Shelter(
         name=app_row.organization_name,
         email=app_row.email,
@@ -114,13 +131,43 @@ def approve_application(
     db.add(shelter)
     db.flush()
 
+    user = User(
+        email=login_email,
+        password_hash=hash_password(temporary_password),
+        role=UserRole.shelter,
+        shelter_id=shelter.id,
+    )
+    db.add(user)
+
     app_row.status = ShelterApplicationStatus.approved
     app_row.created_shelter_id = shelter.id
     app_row.reviewed_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(app_row)
+    db.refresh(user)
 
-    return ShelterApplicationApproveResponse(application=app_row, shelter_id=shelter.id)
+    credentials_emailed = False
+    try:
+        credentials_emailed = EmailService().send_shelter_access_credentials(
+            to_email=login_email,
+            organization_name=app_row.organization_name,
+            contact_name=app_row.contact_name,
+            login_email=login_email,
+            temporary_password=temporary_password,
+            panel_login_url=panel_login_url,
+        )
+    except Exception:
+        logger.exception("Error enviando credenciales del refugio %s", shelter.id)
+
+    return ShelterApplicationApproveResponse(
+        application=app_row,
+        shelter_id=shelter.id,
+        user_id=user.id,
+        login_email=login_email,
+        temporary_password=temporary_password,
+        credentials_emailed=credentials_emailed,
+        panel_login_url=panel_login_url,
+    )
 
 
 @router.post("/{application_id}/reject", response_model=ShelterApplicationRead)

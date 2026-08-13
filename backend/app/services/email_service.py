@@ -90,3 +90,45 @@ class EmailService:
             return False
         self.send_lead_notification(to_emails=[to_email], subject=subject, body=body)
         return True
+
+    def send_shelter_access_credentials(
+        self,
+        *,
+        to_email: str,
+        organization_name: str,
+        contact_name: str,
+        login_email: str,
+        temporary_password: str,
+        panel_login_url: str,
+    ) -> bool:
+        """Envía acceso al panel. Devuelve True si se intentó enviar con SMTP configurado sin error."""
+        subject = f"Acceso al panel FriendInMe — {organization_name}"
+        body = (
+            f"Hola {contact_name},\n\n"
+            f"Hemos aprobado el alta de «{organization_name}» en FriendInMe.\n\n"
+            f"Ya puedes acceder al panel de refugio:\n"
+            f"{panel_login_url}\n\n"
+            f"Usuario (email): {login_email}\n"
+            f"Contraseña temporal: {temporary_password}\n\n"
+            f"Te recomendamos guardar esta contraseña en un lugar seguro y no compartirla. "
+            f"Si la olvidas, contacta con el equipo FriendInMe para restablecerla.\n\n"
+            f"Con el panel podrás publicar fichas de perros, gestionar fotos y atender solicitudes "
+            f"de adoptantes.\n\n"
+            f"Si no solicitaste este alta, responde a este correo o escribe a info@friendinme.app.\n\n"
+            f"— Equipo FriendInMe\n"
+            f"https://friendinme.app\n"
+        )
+        if not self.settings.smtp_host:
+            logger.info(
+                "SMTP not configured; shelter credentials for %s would be emailed to %s",
+                organization_name,
+                to_email,
+            )
+            return False
+        msg = self._build_message(to_emails=[to_email], subject=subject, body=body)
+        try:
+            self._send(msg)
+            return True
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("Failed to send shelter credentials email: %s", exc)
+            return False

@@ -46,13 +46,27 @@ export default function PanelSolicitudesRefugioPage() {
   }, [filter, router]);
 
   const approve = async (id: number) => {
-    if (!confirm("¿Aprobar y crear el refugio en el sistema?")) return;
+    if (!confirm("¿Aprobar, crear el refugio y enviar acceso al panel por email?")) return;
     setErr(null);
     try {
       const res = (await apiFetch(`/api/shelter-applications/${id}/approve`, { method: "POST" })) as {
         shelter_id: number;
+        user_id: number;
+        login_email: string;
+        temporary_password: string;
+        credentials_emailed: boolean;
+        panel_login_url: string;
       };
-      alert(`Refugio creado con ID ${res.shelter_id}. Crea el usuario en Refugios → Registrar usuario.`);
+      const mailNote = res.credentials_emailed
+        ? `Email de acceso enviado a ${res.login_email}.`
+        : `No se pudo enviar el email (SMTP). Copia la contraseña y pásala al refugio.`;
+      alert(
+        `Refugio #${res.shelter_id} y usuario creados.\n\n` +
+          `Login: ${res.login_email}\n` +
+          `Contraseña temporal: ${res.temporary_password}\n` +
+          `Panel: ${res.panel_login_url}\n\n` +
+          mailNote
+      );
       load();
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Error");
@@ -124,7 +138,7 @@ export default function PanelSolicitudesRefugioPage() {
               {r.status === "pending" ? (
                 <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.75rem", flexWrap: "wrap" }}>
                   <button type="button" className="btn btn-primary" onClick={() => approve(r.id)}>
-                    Aprobar y crear refugio
+                    Aprobar y enviar acceso
                   </button>
                   <button type="button" className="btn btn-secondary" onClick={() => reject(r.id)}>
                     Rechazar
@@ -132,8 +146,8 @@ export default function PanelSolicitudesRefugioPage() {
                 </div>
               ) : r.created_shelter_id ? (
                 <p style={{ marginTop: "0.5rem", fontSize: "0.9rem" }}>
-                  Refugio ID: {r.created_shelter_id} —{" "}
-                  <Link href="/panel/refugios">Registrar usuario</Link>
+                  Refugio ID: {r.created_shelter_id} — usuario de panel creado con el email de la solicitud.{" "}
+                  <Link href="/panel/login">Panel login</Link>
                 </p>
               ) : null}
             </li>
